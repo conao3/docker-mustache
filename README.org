@@ -1,10 +1,15 @@
 #+author: conao3
 #+date: <2019-01-31 Thu>
 
-[[https://github.com/conao3/docker-mustache][https://raw.githubusercontent.com/conao3/files/master/blob/headers/png/docker-mustache.png]]
-[[https://github.com/conao3/docker-mustache/blob/master/LICENSE][https://img.shields.io/github/license/conao3/docker-mustache.svg?style=flat-square]]
-[[https://github.com/conao3/docker-mustache/releases][https://img.shields.io/github/tag/conao3/docker-mustache.svg?style=flat-square]]
-[[https://app.codacy.com/project/conao3/docker-mustache/dashboard][https://img.shields.io/codacy/grade/00f8c5e09e97415090631d7a137c1ac3.svg?logo=codacy&style=flat-square]]
+#+html: <p align="center"><img src="docs/assets/banner.png" alt="docker-mustache: Mustache meets docker as a standalone CLI tool" width="880"></p>
+
+#+html: <p align="center"><strong>Mustache meets docker as a standalone CLI tool</strong></p>
+
+#+html: <p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/docker-mustache" alt="License"></a> <a href="https://github.com/conao3/docker-mustache/stargazers"><img src="https://img.shields.io/github/stars/conao3/docker-mustache?style=flat" alt="GitHub stars"></a></p>
+
+#+html: <p align="center"><a href="#install">Install</a> | <a href="#usage">Usage</a> | <a href="#information">Information</a> | <a href="#license">License</a></p>
+
+#+html: <h1>docker-mustache</h1>
 
 * Table of Contents
 - [[#description][Description]]
