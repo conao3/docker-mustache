@@ -4,12 +4,12 @@
 #  it under the terms of the Affero GNU General Public License as
 #  published by the Free Software Foundation, either version 3 of the
 #  License, or (at your option) any later version.
-# 
+#
 #  This program is distributed in the hope that it will be useful, but
 #  WITHOUT ANY WARRANTY; without even the implied warranty of
 #  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #  See the Affero GNU General Public License for more details.
-# 
+#
 #  You should have received a copy of the Affero GNU General Public License
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
@@ -17,8 +17,10 @@
 
 # Image from this Dockerfile tagged as ["alpine-latest" "latest"]
 
-FROM alpine:3.9
+FROM alpine:3.25
 
-RUN apk --no-cache add ruby && { gem install mustache || true; }
+RUN apk add --no-cache ruby-mustache ruby-yaml \
+    && test -x /usr/bin/mustache \
+    && ruby -r yaml -r mustache -e 'abort unless defined?(Mustache)'
 
 ENTRYPOINT ["/usr/bin/mustache"]

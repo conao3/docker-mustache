@@ -13,66 +13,39 @@
 #  You should have received a copy of the Affero GNU General Public License
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-all:
-
+DOCKER ?= docker
+IMAGE ?= conao3/mustache
 TAG ?= latest
 TAGS := latest
 
-DIRS := .make
+.PHONY: all build check allbuild push allpush clean clear-image .make/build-latest .make/push-latest
 
-##################################################
+all:
+	@printf '%s\n' 'make build (or make check) - build and smoke-test the image' \
+	  'make allbuild              - build and smoke-test all supported tags' \
+	  'make push (or make allpush) - explicitly publish the supported tags' \
+	  'make clear-image          - remove this image and its Alpine alias locally'
 
-all: $(DIRS)
-	@echo "Commands:"
-	@echo "  make                   - mkdirs and show this message"
-	@echo "  make allbuild          - build all docker images"
-	@echo "  make allpush           - push all docker images"
-	@echo ""
-	@echo "  make .make/build-<TAG> - build docker image using TAGed source"
-	@echo "  make .make/push-<TAG>  - push latest docker image"
-	@echo ""
-	@echo "Options:"
-	@echo "  <TAG> = {$(TAGS)}"
-
+build check: .make/build-$(TAG)
 allbuild: $(TAGS:%=.make/build-%)
+push: .make/push-$(TAG)
 allpush: $(TAGS:%=.make/push-%)
 
-build: .make/build-$(TAG)
-push: .make/push-$(TAG)
-
-##################################################
-
-.make/build-latest: Dockerfiles/Dockerfile-latest
-	docker image build -t conao3/mustache:latest -f $< .
-	docker container run --rm -it conao3/mustache:latest -v
-	touch $@
+.make/build-latest:
+	$(DOCKER) build --tag "$(IMAGE):latest" --file Dockerfiles/Dockerfile-latest .
+	DOCKER="$(DOCKER)" sh scripts/smoke-test.sh "$(IMAGE):latest"
 
 .make/push-latest: .make/build-latest
-	docker tag conao3/mustache:latest conao3/mustache\:alpine-latest
-	docker push conao3/mustache:latest
-	docker push conao3/mustache:alpine-latest
-
-##################################################
-
-$(DIRS):
-	mkdir -p $@
+	$(DOCKER) tag "$(IMAGE):latest" "$(IMAGE):alpine-latest"
+	$(DOCKER) push "$(IMAGE):latest"
+	$(DOCKER) push "$(IMAGE):alpine-latest"
 
 clear-image:
-	docker image ls conao3/mustache\* -q | xargs docker image rm -f
+	@set -e; for tag in alpine-latest latest; do \
+	  if $(DOCKER) image inspect "$(IMAGE):$$tag" >/dev/null 2>&1; then \
+	    $(DOCKER) image rm "$(IMAGE):$$tag"; \
+	  fi; \
+	done
 
 clean:
-	rm -rf $(DIRS)
-
-##################################################
-
-ci-checkout:
-	git checkout master
-	git checkout -b travis-$$TRAVIS_JOB_NUMBER
-	echo "job $$TRAVIS_JOB_NUMBER at $(DATEDETAIL)" >> commit.log
-
-ci-merge:
-	git checkout master
-	git merge --no-ff travis-$$TRAVIS_JOB_NUMBER -m "merge travis-$$TRAVIS_JOB_NUMBER [skip ci]"
-
-ci-push:
-	git push origin master
+	rm -rf .make

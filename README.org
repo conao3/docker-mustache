@@ -15,6 +15,7 @@
 - [[#description][Description]]
 - [[#install][Install]]
 - [[#usage][Usage]]
+- [[#development][Development]]
 - [[#information][Information]]
   - [[#community][Community]]
   - [[#contribution][Contribution]]
@@ -36,18 +37,28 @@ Docker is required.
 #+end_src
 
 * Usage
-Process a Mustache template with JSON data:
+From the directory containing =template.mustache=, pass JSON on standard input
+and mount that template into the container read-only:
 
 #+begin_src bash
-  echo '{"name": "World"}' | docker run -i --rm conao3/mustache - template.mustache
+  printf '%s\n' '{"name":"World"}' |
+    docker run -i --rm \
+      --mount "type=bind,src=$PWD/template.mustache,dst=/template.mustache,readonly" \
+      conao3/mustache - /template.mustache
 #+end_src
 
-You can also create an alias for convenience:
+For example, a template containing =Hello, {{name}}!= renders as =Hello, World!=.
+For the version, allocate a terminal so the Mustache CLI parses its options:
 
 #+begin_src bash
-  alias mustache='docker run -i --rm conao3/mustache'
-  echo '{"name": "World"}' | mustache - template.mustache
+  docker run --rm -t conao3/mustache --version
 #+end_src
+
+* Development
+Run =make check= with Docker and GNU Make. It builds the =latest= image and
+checks both the CLI version and rendering with a synthetic fixture.
+Set =IMAGE= to build under a different local name (for example,
+=make check IMAGE=docker-mustache-ci=). These checks never publish images.
 
 * Information
 ** Community
