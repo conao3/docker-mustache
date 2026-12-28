@@ -1,81 +1,47 @@
 #+author: conao3
-#+date: <2019-01-31 Thu>
 
 #+html: <p align="center"><img src="docs/assets/banner.png" alt="docker-mustache: Run Mustache from a Docker container as a standalone CLI tool" width="880"></p>
-
 #+html: <p align="center"><strong>Run Mustache from a Docker container as a standalone CLI tool</strong></p>
-
 #+html: <p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/docker-mustache" alt="License"></a> <a href="https://github.com/conao3/docker-mustache/stargazers"><img src="https://img.shields.io/github/stars/conao3/docker-mustache?style=flat" alt="GitHub stars"></a></p>
-
-#+html: <p align="center"><a href="#install">Install</a> | <a href="#usage">Usage</a> | <a href="#information">Information</a> | <a href="#license">License</a></p>
-
+#+html: <p align="center"><a href="#usage">Usage</a> | <a href="#development">Development</a> | <a href="#license">License</a></p>
 #+html: <h1>docker-mustache</h1>
 
-* Table of Contents
-- [[#description][Description]]
-- [[#install][Install]]
-- [[#usage][Usage]]
-- [[#development][Development]]
-- [[#information][Information]]
-  - [[#community][Community]]
-  - [[#contribution][Contribution]]
-  - [[#license][License]]
-  - [[#author][Author]]
-
-* Description
-A lightweight Docker image for [[https://mustache.github.io/][Mustache]], the logic-less template engine. Run Mustache templates without installing Ruby or any dependencies on your system.
-
-* Install
-Docker is required.
-
-#+begin_src bash
-  # macOS
-  brew install --cask docker
-
-  # Verify installation
-  docker version
-#+end_src
+Rendering Mustache templates in CI jobs or shell scripts with the Ruby CLI normally requires installing Ruby and managing gems on the host machine. =docker-mustache= packages the Ruby Mustache CLI in an Alpine 3.25 Docker image (=conao3/mustache=) so you can render templates from piped data with a single container command.
 
 * Usage
-From the directory containing =template.mustache=, pass JSON on standard input
-and mount that template into the container read-only:
 
-#+begin_src bash
-  printf '%s\n' '{"name":"World"}' |
-    docker run -i --rm \
-      --mount "type=bind,src=$PWD/template.mustache,dst=/template.mustache,readonly" \
-      conao3/mustache - /template.mustache
+Create a template file =template.mustache=:
+
+#+begin_src text
+Hello, {{name}}!
 #+end_src
 
-For example, a template containing =Hello, {{name}}!= renders as =Hello, World!=.
-For the version, allocate a terminal so the Mustache CLI parses its options:
+Pipe JSON or YAML data into =conao3/mustache= and mount the template file read-only:
 
-#+begin_src bash
-  docker run --rm -t conao3/mustache --version
+#+begin_src sh
+printf '%s\n' '{"name":"World"}' | docker run -i --rm --mount "type=bind,src=$PWD/template.mustache,dst=/template.mustache,readonly" conao3/mustache - /template.mustache
+#+end_src
+
+Output:
+
+#+begin_src text
+Hello, World!
 #+end_src
 
 * Development
-Run =make check= with Docker and GNU Make. It builds the =latest= image and
-checks both the CLI version and rendering with a synthetic fixture.
-Set =IMAGE= to build under a different local name (for example,
-=make check IMAGE=docker-mustache-ci=). These checks never publish images.
 
-* Information
-** Community
-Feedback and suggestions are welcome.
+Build and verify the image locally:
 
-- [[https://github.com/conao3/docker-mustache/issues][GitHub Issues]]
-- [[https://conao3-support.slack.com/join/shared_invite/zt-1nh88h2pu-lxdtMpBRcxSGdJDRnMtNOg][Slack]]
+#+begin_src sh
+make check
+#+end_src
 
-** Contribution
-Pull requests are welcome.
+** Highlights
 
-** License
-#+begin_example
-  Affero General Public License Version 3 (AGPLv3)
-  Copyright (c) Naoya Yamashita - https://conao3.com
-  https://github.com/conao3/docker-mustache/blob/master/LICENSE
-#+end_example
+- Built on Alpine 3.25 for a small container footprint.
+- Runs the Ruby Mustache CLI without installing Ruby on the host.
+- Accepts template data via standard input (=-=) alongside a bind-mounted template file.
 
-** Author
-Naoya Yamashita ([[https://github.com/conao3][conao3]])
+* License
+
+Licensed under the AGPL-3.0 License. See [[file:LICENSE][LICENSE]] for details.
